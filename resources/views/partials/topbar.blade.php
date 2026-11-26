@@ -11,8 +11,10 @@
 
     <div class="topbar-right">
         <div class="topbar-meta">
-            <div class="topbar-date">{{ now()->translatedFormat('l, d M Y') }}</div>
-            <div class="topbar-updated">Terakhir diperbarui: {{ now()->format('d M Y, H:i') }} WIB</div>
+            <div class="topbar-date">{{ now()->timezone('Asia/Jakarta')->translatedFormat('l, d M Y') }}</div>
+            <div class="topbar-updated">
+                Terakhir diperbarui: {{ $lastUpdated ?? now()->timezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB' }}
+            </div>
         </div>
 
         <a href="{{ route('notifikasi.index') }}" class="topbar-icon-btn" aria-label="Notifikasi" title="Notifikasi">
