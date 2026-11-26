@@ -1,8 +1,14 @@
 <aside class="sidebar" id="sidebar" aria-label="Navigasi Utama">
     <div class="sidebar-brand">
-        <a href="{{ route('dashboard') }}" class="brand-link">
-            <div class="brand-logo">W</div>
-            <span class="brand-name">W-Track</span>
+        <a href="{{ route('dashboard') }}" class="brand-link" style="display: flex; align-items: center; gap: 11px; text-decoration: none;">
+            <div class="brand-logo" style="width: 36px; height: 36px; padding: 0; overflow: hidden; background: transparent; border-radius: 9px; flex-shrink: 0;">
+                <img src="{{ asset('images/logo-wtrack.jpeg') }}"
+                     alt="Logo W-Track"
+                     style="width: 100%; height: 100%; object-fit: cover; display: block;"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; background:var(--primary); color:#fff; font-weight:700;">W</span>
+            </div>
+            <span class="brand-name" style="font-size: 18px; font-weight: 700; color: var(--text-main); letter-spacing: -0.3px;">W-Track</span>
         </a>
         <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Tutup menu">
             <i data-lucide="x" style="width:18px;height:18px;"></i>
