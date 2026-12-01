@@ -79,44 +79,51 @@ class DashboardController extends Controller
 
         // ── 3 Most Recent Aktivitas di Web ──────────────────
         $activityList = collect();
+        $pushActivity = function (string $title, string $text, $date, string $color, string $icon) use ($activityList) {
+            $activityList->push([
+                'title'     => $title,
+                'text'      => $text,
+                'time'      => $date?->diffForHumans() ?? '-',
+                'timestamp' => $date?->timestamp ?? 0,
+                'color'     => $color,
+                'icon'      => $icon,
+            ]);
+        };
 
         // 1. Aktivitas Tambah Tools (Admin tambah tools)
         $addedEquipments = Equipment::latest('created_at')->take(5)->get();
         foreach ($addedEquipments as $eq) {
-            $activityList->push([
-                'title'     => 'Equipment Ditambahkan',
-                'text'      => "Admin menambahkan {$eq->name} ke kategori {$eq->category}.",
-                'time'      => $eq->created_at->diffForHumans(),
-                'timestamp' => $eq->created_at,
-                'color'     => '#10B981', // Hijau
-                'icon'      => 'ri-add-circle-fill',
-            ]);
+            $pushActivity(
+                'Equipment Ditambahkan',
+                "Admin menambahkan {$eq->name} ke kategori {$eq->category}.",
+                $eq->created_at,
+                '#10B981', // Hijau
+                'ri-add-circle-fill'
+            );
         }
 
         // 2. Aktivitas Tools yang Sedang Diperbaiki
         $maintenanceEquipments = Equipment::where('status', 'maintenance')->latest('updated_at')->take(5)->get();
         foreach ($maintenanceEquipments as $eq) {
-            $activityList->push([
-                'title'     => 'Dalam Perbaikan',
-                'text'      => "{$eq->name} dimasukkan ke status perbaikan workshop.",
-                'time'      => $eq->updated_at->diffForHumans(),
-                'timestamp' => $eq->updated_at,
-                'color'     => '#F59E0B', // Orange
-                'icon'      => 'ri-tools-fill',
-            ]);
+            $pushActivity(
+                'Dalam Perbaikan',
+                "{$eq->name} dimasukkan ke status perbaikan workshop.",
+                $eq->updated_at,
+                '#F59E0B', // Orange
+                'ri-tools-fill'
+            );
         }
 
         // 3. Aktivitas Tools yang Dipinjam
         $borrowedEquipments = Equipment::where('status', 'borrowed')->latest('updated_at')->take(5)->get();
         foreach ($borrowedEquipments as $eq) {
-            $activityList->push([
-                'title'     => 'Equipment Dipinjam',
-                'text'      => "{$eq->name} sedang dipinjam dan dibawa keluar.",
-                'time'      => $eq->updated_at->diffForHumans(),
-                'timestamp' => $eq->updated_at,
-                'color'     => '#EF4444', // Merah
-                'icon'      => 'ri-arrow-right-up-line',
-            ]);
+            $pushActivity(
+                'Equipment Dipinjam',
+                "{$eq->name} sedang dipinjam dan dibawa keluar.",
+                $eq->updated_at,
+                '#EF4444', // Merah
+                'ri-arrow-right-up-line'
+            );
         }
 
         // 4. Transaksi RFID (jika ada)
@@ -124,14 +131,13 @@ class DashboardController extends Controller
         foreach ($transactions as $trx) {
             $name = $trx->equipment->name ?? 'Equipment';
             $isOut = $trx->type === 'out';
-            $activityList->push([
-                'title'     => $isOut ? 'Equipment Dipinjam (RFID)' : 'Equipment Dikembalikan (RFID)',
-                'text'      => $isOut ? "{$name} dipinjam via scan RFID." : "{$name} dikembalikan ke workshop via scan RFID.",
-                'time'      => $trx->created_at->diffForHumans(),
-                'timestamp' => $trx->created_at,
-                'color'     => $isOut ? '#EF4444' : '#10B981',
-                'icon'      => $isOut ? 'ri-rfid-line' : 'ri-checkbox-circle-fill',
-            ]);
+            $pushActivity(
+                $isOut ? 'Equipment Dipinjam (RFID)' : 'Equipment Dikembalikan (RFID)',
+                $isOut ? "{$name} dipinjam via scan RFID." : "{$name} dikembalikan ke workshop via scan RFID.",
+                $trx->created_at,
+                $isOut ? '#EF4444' : '#10B981',
+                $isOut ? 'ri-rfid-line' : 'ri-checkbox-circle-fill'
+            );
         }
 
         // Ambil 3 aktivitas paling baru

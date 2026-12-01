@@ -683,7 +683,7 @@
                                     <span class="equipment-name">{{ $eq->name }}</span>
                                 </td>
                                 <td>{{ $eq->category ?? '-' }}</td>
-                                <td>{{ $eq->updated_at->diffForHumans() }}</td>
+                                <td>{{ $eq->updated_at?->diffForHumans() ?? '-' }}</td>
                                 <td>
                                     <span class="badge badge-repair">
                                         <i class="ri-error-warning-fill"></i> Diperbaiki
