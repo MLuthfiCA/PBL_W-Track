@@ -100,4 +100,73 @@ class EquipmentController extends Controller
             ->route('equipment.index')
             ->with('success', 'Data equipment berhasil dihapus.');
     }
+
+    /**
+     * Simpan data equipment baru ke database.
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name'     => 'required|string|max:150',
+            'rfid_uid' => 'required|string|max:50|unique:equipments,rfid_uid',
+            'category' => 'required|string|max:100',
+        ], [
+            'name.required'     => 'Nama equipment wajib diisi.',
+            'rfid_uid.required' => 'UID Tag RFID wajib diisi.',
+            'rfid_uid.unique'   => 'UID Tag RFID sudah terdaftar pada equipment lain.',
+            'category.required' => 'Kategori equipment wajib dipilih.',
+        ]);
+
+        Equipment::create([
+            'name'     => $validated['name'],
+            'rfid_uid' => strtoupper(trim($validated['rfid_uid'])),
+            'category' => $validated['category'],
+            'status'   => 'available',
+        ]);
+
+        return redirect()
+            ->route('equipment.index')
+            ->with('success', 'Data equipment baru berhasil ditambahkan.');
+    }
+
+    /**
+     * Perbarui data equipment yang sudah ada.
+     */
+    public function update(Request $request, Equipment $equipment)
+    {
+        $validated = $request->validate([
+            'name'     => 'required|string|max:150',
+            'rfid_uid' => 'required|string|max:50|unique:equipments,rfid_uid,' . $equipment->id,
+            'category' => 'required|string|max:100',
+            'status'   => 'required|in:available,borrowed',
+        ], [
+            'name.required'     => 'Nama equipment wajib diisi.',
+            'rfid_uid.required' => 'UID Tag RFID wajib diisi.',
+            'rfid_uid.unique'   => 'UID Tag RFID sudah digunakan equipment lain.',
+            'category.required' => 'Kategori equipment wajib dipilih.',
+        ]);
+
+        $equipment->update([
+            'name'     => $validated['name'],
+            'rfid_uid' => strtoupper(trim($validated['rfid_uid'])),
+            'category' => $validated['category'],
+            'status'   => $validated['status'],
+        ]);
+
+        return redirect()
+            ->route('equipment.index')
+            ->with('success', 'Data equipment berhasil diperbarui.');
+    }
+
+    /**
+     * Hapus data equipment.
+     */
+    public function destroy(Equipment $equipment)
+    {
+        $equipment->delete();
+
+        return redirect()
+            ->route('equipment.index')
+            ->with('success', 'Data equipment berhasil dihapus.');
+    }
 }
