@@ -204,4 +204,29 @@ class TransactionController extends Controller
             ]
         ], 200);
     }
+
+    /**
+     * Auto-toggle transaksi keluar/masuk untuk 1 reader gate
+     */
+    public function scanAuto(Request $request)
+    {
+        $request->validate([
+            'rfid_uid' => 'required|string',
+        ]);
+
+        $equipment = Equipment::where('rfid_uid', $request->rfid_uid)->first();
+
+        if (!$equipment) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tag RFID tidak terdaftar dalam sistem W-Track.'
+            ], 404);
+        }
+
+        if ($equipment->status === 'available') {
+            return $this->scanOut($request);
+        }
+
+        return $this->scanIn($request);
+    }
 }

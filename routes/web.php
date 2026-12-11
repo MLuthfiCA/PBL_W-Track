@@ -32,6 +32,7 @@ Route::get('/password/reset', function () {
 // ── TRANSAKSI & RFID API (WTR-03 & WTR-04) ──────────────
 Route::post('/scan-out', [TransactionController::class, 'scanOut'])->name('scan.out');
 Route::post('/scan-in', [TransactionController::class, 'scanIn'])->name('scan.in');
+Route::post('/scan', [TransactionController::class, 'scanAuto'])->name('scan.auto');
 
 // ── AUTHENTICATED ROUTES ────────────────────────────────
 Route::middleware('auth')->group(function () {
