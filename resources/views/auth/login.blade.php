@@ -1,617 +1,392 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Masuk - W-Track</title>
 
-@section('title', 'Masuk')
+    <!-- Favicon Tab Browser -->
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-wtrack.jpeg') }}">
 
-@section('styles')
-<style>
-    body {
-        background: var(--body-bg);
-        min-height: 100vh;
-        display: flex;
-    }
+    <!-- Google Fonts: Roboto -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    .login-wrapper {
-        display: flex;
-        width: 100%;
-        min-height: 100vh;
-    }
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-    /* ── LEFT PANEL ─────────────────────────── */
-    .login-left {
-        width: 300px;
-        min-height: 100vh;
-        background: var(--sidebar-bg);
-        display: flex;
-        flex-direction: column;
-        padding: 32px 28px;
-        position: relative;
-        overflow: hidden;
-        flex-shrink: 0;
-    }
-
-    .login-left::before {
-        content: '';
-        position: absolute;
-        top: -80px;
-        left: -80px;
-        width: 260px;
-        height: 260px;
-        background: radial-gradient(circle, rgba(0,188,212,0.12) 0%, transparent 70%);
-        border-radius: 50%;
-        pointer-events: none;
-    }
-
-    .login-left::after {
-        content: '';
-        position: absolute;
-        bottom: -60px;
-        right: -60px;
-        width: 200px;
-        height: 200px;
-        background: radial-gradient(circle, rgba(0,188,212,0.08) 0%, transparent 70%);
-        border-radius: 50%;
-        pointer-events: none;
-    }
-
-    .left-logo {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: auto;
-        z-index: 1;
-    }
-
-    .logo-icon {
-        width: 36px;
-        height: 36px;
-        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        color: #fff;
-        box-shadow: 0 4px 12px var(--primary-glow);
-        flex-shrink: 0;
-    }
-
-    .logo-text {
-        font-size: 18px;
-        font-weight: 700;
-        color: #ffffff;
-        letter-spacing: 0.3px;
-    }
-
-    .left-illustration {
-        width: 180px;
-        height: 140px;
-        background: rgba(255,255,255,0.05);
-        border: 1px solid rgba(255,255,255,0.08);
-        border-radius: var(--radius);
-        margin: 40px auto 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        z-index: 1;
-        backdrop-filter: blur(8px);
-    }
-
-    .left-illustration svg {
-        width: 90px;
-        height: 90px;
-        opacity: 0.7;
-    }
-
-    /* Floating dots decoration */
-    .left-dots {
-        position: absolute;
-        width: 80px;
-        height: 80px;
-        bottom: 200px;
-        left: 20px;
-        z-index: 0;
-        opacity: 0.15;
-        background-image: radial-gradient(circle, var(--primary) 1.5px, transparent 1.5px);
-        background-size: 12px 12px;
-    }
-
-    .left-tagline {
-        z-index: 1;
-        margin-bottom: 40px;
-    }
-
-    .left-tagline h2 {
-        font-size: 22px;
-        font-weight: 700;
-        color: #ffffff;
-        line-height: 1.4;
-        margin-bottom: 12px;
-    }
-
-    .left-tagline h2 span {
-        color: var(--primary);
-    }
-
-    .left-tagline p {
-        font-size: 13px;
-        color: rgba(255,255,255,0.5);
-        line-height: 1.6;
-    }
-
-    .left-version {
-        font-size: 11px;
-        color: rgba(255,255,255,0.25);
-        z-index: 1;
-        margin-top: auto;
-    }
-
-    /* ── RIGHT PANEL ─────────────────────────── */
-    .login-right {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #f5f7fb;
-        padding: 40px 24px;
-        position: relative;
-    }
-
-    .login-right::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: 
-            radial-gradient(ellipse at 20% 20%, rgba(0,188,212,0.04) 0%, transparent 50%),
-            radial-gradient(ellipse at 80% 80%, rgba(0,150,180,0.04) 0%, transparent 50%);
-        pointer-events: none;
-    }
-
-    .login-card {
-        width: 100%;
-        max-width: 420px;
-        background: #ffffff;
-        border-radius: var(--radius-lg);
-        border: 1.5px dashed rgba(0, 188, 212, 0.4);
-        padding: 40px 36px;
-        box-shadow: var(--shadow-md);
-        position: relative;
-        z-index: 1;
-    }
-
-    .login-card-header {
-        margin-bottom: 28px;
-    }
-
-    .login-card-header h1 {
-        font-size: 22px;
-        font-weight: 700;
-        color: var(--text-primary);
-        margin-bottom: 6px;
-    }
-
-    .login-card-header p {
-        font-size: 13.5px;
-        color: var(--text-secondary);
-    }
-
-    /* Alert */
-    .alert {
-        padding: 12px 16px;
-        border-radius: var(--radius-sm);
-        margin-bottom: 20px;
-        font-size: 13.5px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .alert-error {
-        background: #FEF2F2;
-        border: 1px solid #FECACA;
-        color: #DC2626;
-    }
-
-    .alert-success {
-        background: #F0FDF4;
-        border: 1px solid #BBF7D0;
-        color: #16A34A;
-    }
-
-    /* Form */
-    .form-group {
-        margin-bottom: 18px;
-    }
-
-    .form-label {
-        display: block;
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--text-primary);
-        margin-bottom: 7px;
-    }
-
-    .input-wrapper {
-        position: relative;
-    }
-
-    .input-icon {
-        position: absolute;
-        left: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--text-muted);
-        font-size: 17px;
-        pointer-events: none;
-        transition: color var(--transition);
-    }
-
-    .form-input {
-        width: 100%;
-        height: 44px;
-        padding: 0 14px 0 42px;
-        font-family: 'Inter', sans-serif;
-        font-size: 14px;
-        color: var(--text-primary);
-        background: #f8fafc;
-        border: 1.5px solid var(--border);
-        border-radius: var(--radius-sm);
-        outline: none;
-        transition: all var(--transition);
-    }
-
-    .form-input:focus {
-        border-color: var(--primary);
-        background: #fff;
-        box-shadow: 0 0 0 3px var(--primary-glow);
-    }
-
-    .form-input:focus + .input-icon,
-    .input-wrapper:focus-within .input-icon {
-        color: var(--primary);
-    }
-
-    .form-input.has-error {
-        border-color: #EF4444;
-    }
-
-    .form-input::placeholder {
-        color: var(--text-muted);
-    }
-
-    /* Password toggle */
-    .input-wrapper .toggle-password {
-        position: absolute;
-        right: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        background: none;
-        border: none;
-        cursor: pointer;
-        color: var(--text-muted);
-        font-size: 17px;
-        padding: 0;
-        transition: color var(--transition);
-    }
-
-    .toggle-password:hover {
-        color: var(--primary);
-    }
-
-    .form-error {
-        font-size: 12px;
-        color: #EF4444;
-        margin-top: 5px;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
-
-    /* Remember + Forgot row */
-    .form-options {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 24px;
-    }
-
-    .remember-label {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        cursor: pointer;
-        font-size: 13px;
-        color: var(--text-secondary);
-        user-select: none;
-    }
-
-    .remember-label input[type="checkbox"] {
-        width: 16px;
-        height: 16px;
-        accent-color: var(--primary);
-        cursor: pointer;
-    }
-
-    .forgot-link {
-        font-size: 13px;
-        color: var(--primary-dark);
-        font-weight: 500;
-        text-decoration: none;
-        transition: color var(--transition);
-    }
-
-    .forgot-link:hover {
-        color: var(--primary);
-        text-decoration: underline;
-    }
-
-    /* Submit button */
-    .btn-login {
-        width: 100%;
-        height: 46px;
-        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-        color: #fff;
-        border: none;
-        border-radius: var(--radius-sm);
-        font-family: 'Inter', sans-serif;
-        font-size: 15px;
-        font-weight: 600;
-        cursor: pointer;
-        letter-spacing: 0.3px;
-        transition: all var(--transition);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        box-shadow: 0 4px 14px rgba(0, 188, 212, 0.4);
-        position: relative;
-        overflow: hidden;
-    }
-
-    .btn-login::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
-        opacity: 0;
-        transition: opacity var(--transition);
-    }
-
-    .btn-login:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 6px 20px rgba(0, 188, 212, 0.5);
-    }
-
-    .btn-login:hover::before {
-        opacity: 1;
-    }
-
-    .btn-login:active {
-        transform: translateY(0);
-    }
-
-    .btn-login.loading {
-        pointer-events: none;
-        opacity: 0.8;
-    }
-
-    .spinner {
-        width: 18px;
-        height: 18px;
-        border: 2px solid rgba(255,255,255,0.4);
-        border-top-color: #fff;
-        border-radius: 50%;
-        animation: spin 0.7s linear infinite;
-    }
-
-    @keyframes spin {
-        to { transform: rotate(360deg); }
-    }
-
-    /* ── Responsive ─────────────────────────── */
-    @media (max-width: 768px) {
-        .login-wrapper {
-            flex-direction: column;
+    <style>
+        :root {
+            --primary: #3949AB;
+            --primary-dark: #2C387E;
+            --primary-light: #E8EAF6;
+            --bg-app: #F5F7FA;
+            --text-main: #202535;
+            --text-secondary: #5F6A7D;
+            --border-subtle: #E5E7EB;
+            --success-bg: #E8F7EE;
+            --success: #2E9E5B;
+            --danger-bg: #FDECEC;
+            --danger: #E53935;
         }
 
-        .login-left {
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .login-layout {
+            display: flex;
             width: 100%;
-            min-height: auto;
-            padding: 24px 24px 32px;
-            flex-direction: row;
+            min-height: 100vh;
+        }
+
+        /* ── PANEL KIRI (BRANDING & LOGO) ─────────────────── */
+        .login-brand-panel {
+            flex: 1;
+            background: linear-gradient(145deg, #2C387E 0%, #3949AB 60%, #4F5BD5 100%);
+            color: #FFFFFF;
+            padding: 40px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-top {
+            display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 12px;
+            z-index: 2;
         }
 
-        .left-illustration,
-        .left-dots,
-        .left-tagline,
-        .left-version {
-            display: none;
+        .brand-logo-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: transparent;
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
         }
 
-        .left-logo {
-            margin-bottom: 0;
+        .brand-logo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .brand-logo-fallback {
+            font-size: 20px;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .brand-title {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: #FFFFFF;
+        }
+
+        .brand-center {
+            max-width: 440px;
+            margin: auto 0;
+            z-index: 2;
+        }
+
+        .brand-illustration {
+            width: 84px;
+            height: 84px;
+            border-radius: 20px;
+            background: transparent;
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            padding: 0;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+        }
+
+        .brand-illustration img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .brand-center h1 {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 12px;
+        }
+
+        .brand-center p {
+            font-size: 14.5px;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.6;
+        }
+
+        .brand-footer {
+            font-size: 12.5px;
+            color: rgba(255, 255, 255, 0.7);
+            z-index: 2;
+        }
+
+        /* ── PANEL KANAN (FORM LOGIN) ─────────────────────── */
+        .login-form-panel {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 24px;
+            background: var(--bg-app);
         }
 
         .login-card {
-            padding: 28px 24px;
+            width: 100%;
+            max-width: 410px;
+            background: #FFFFFF;
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 36px 32px;
+            box-shadow: 0 8px 24px rgba(32, 37, 53, 0.06);
         }
-    }
 
-    /* Card entrance animation */
-    @keyframes fadeSlideUp {
-        from { opacity: 0; transform: translateY(18px); }
-        to   { opacity: 1; transform: translateY(0); }
-    }
+        .login-card h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
 
-    .login-card {
-        animation: fadeSlideUp 0.5s ease both;
-    }
-</style>
-@endsection
+        .login-subtitle {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            margin-bottom: 22px;
+        }
 
-@section('content')
-<div class="login-wrapper">
+        .alert-box {
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-    <!-- LEFT PANEL -->
-    <div class="login-left">
-        <div class="left-logo">
-            <div class="logo-icon">
-                <i class="ri-tools-line"></i>
+        .alert-success {
+            background: var(--success-bg);
+            color: #1B6E3E;
+            border: 1px solid #BBF7D0;
+        }
+
+        .alert-danger {
+            background: var(--danger-bg);
+            color: #B3261E;
+            border: 1px solid #FECACA;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 42px;
+            padding: 0 14px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text-main);
+            background: #FFFFFF;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(57, 73, 171, 0.12);
+        }
+
+        .form-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .remember-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .btn-login {
+            width: 100%;
+            height: 42px;
+            background: var(--primary);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 8px;
+            font-size: 14.5px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .btn-login:hover {
+            background: var(--primary-dark);
+        }
+
+        @media (max-width: 900px) {
+            .login-brand-panel {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-layout">
+        <!-- PANEL KIRI -->
+        <div class="login-brand-panel">
+            <div class="brand-top">
+                <div class="brand-logo-box">
+                    <img src="{{ asset('images/logo-wtrack.jpeg') }}"
+                         alt="Logo W-Track"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <span class="brand-logo-fallback" style="display:none;">W</span>
+                </div>
+                <span class="brand-title">W-Track</span>
             </div>
-            <span class="logo-text">W-Track</span>
+
+            <div class="brand-center">
+                <div class="brand-illustration">
+                    <img src="{{ asset('images/logo-wtrack.jpeg') }}"
+                         alt="W-Track Workshop Monitoring"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+                    <i data-lucide="warehouse" style="display:none; width:38px; height:38px; color:#FFFFFF;"></i>
+                </div>
+                <h1>Sistem Monitoring Equipment Workshop</h1>
+                <p>
+                    Pantau pergerakan equipment keluar dan masuk workshop secara akurat, terstruktur, dan terintegrasi dengan identifikasi RFID.
+                </p>
+            </div>
+
+            <div class="brand-footer">
+                © {{ date('Y') }} W-Track • Politeknik Negeri Batam
+            </div>
         </div>
 
-        <div class="left-illustration">
-            <svg viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Workshop shelf illustration -->
-                <rect x="10" y="60" width="80" height="5" rx="2" fill="rgba(0,188,212,0.6)"/>
-                <rect x="10" y="35" width="80" height="5" rx="2" fill="rgba(0,188,212,0.6)"/>
-                <rect x="10" y="10" width="80" height="5" rx="2" fill="rgba(0,188,212,0.6)"/>
-                <rect x="10" y="10" width="5" height="55" rx="2" fill="rgba(0,188,212,0.4)"/>
-                <rect x="85" y="10" width="5" height="55" rx="2" fill="rgba(0,188,212,0.4)"/>
-                <!-- Tools on shelves -->
-                <rect x="20" y="48" width="10" height="12" rx="2" fill="rgba(0,188,212,0.5)"/>
-                <rect x="35" y="51" width="8" height="9" rx="1.5" fill="rgba(255,255,255,0.3)"/>
-                <rect x="48" y="46" width="12" height="14" rx="2" fill="rgba(0,188,212,0.4)"/>
-                <circle cx="72" cy="53" r="5" fill="rgba(255,255,255,0.25)"/>
-                <!-- Top shelf items -->
-                <rect x="20" y="18" width="15" height="17" rx="2" fill="rgba(0,188,212,0.35)"/>
-                <rect x="40" y="22" width="10" height="13" rx="2" fill="rgba(255,255,255,0.2)"/>
-                <rect x="55" y="18" width="12" height="17" rx="2" fill="rgba(0,188,212,0.45)"/>
-                <circle cx="75" cy="25" r="6" fill="rgba(255,255,255,0.2)"/>
-            </svg>
+        <!-- PANEL KANAN -->
+        <div class="login-form-panel">
+            <div class="login-card">
+                <h2>Masuk ke akun</h2>
+                <p class="login-subtitle">Gunakan akun Anda untuk melanjutkan.</p>
+
+                @if(session('success'))
+                    <div class="alert-box alert-success">
+                        <i data-lucide="check-circle-2" style="width:17px;height:17px;flex-shrink:0;"></i>
+                        <span>{{ session('success') }}</span>
+                    </div>
+                @endif
+
+                @if(session('error'))
+                    <div class="alert-box alert-danger">
+                        <i data-lucide="alert-circle" style="width:17px;height:17px;flex-shrink:0;"></i>
+                        <span>{{ session('error') }}</span>
+                    </div>
+                @endif
+
+                @if($errors->any())
+                    <div class="alert-box alert-danger">
+                        <i data-lucide="alert-circle" style="width:17px;height:17px;flex-shrink:0;"></i>
+                        <span>{{ $errors->first() }}</span>
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('login.post') }}">
+                    @csrf
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               class="form-input"
+                               value="{{ old('email') }}"
+                               placeholder="nama@perusahaan.co.id"
+                               required
+                               autofocus>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               class="form-input"
+                               placeholder="••••••••"
+                               required>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="remember-label">
+                            <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
+                            <span>Ingat saya</span>
+                        </label>
+                        <a href="{{ route('password.request') }}" class="forgot-link">Lupa password?</a>
+                    </div>
+
+                    <button type="submit" class="btn-login">Masuk</button>
+                </form>
+            </div>
         </div>
-
-        <div class="left-dots"></div>
-
-        <div class="left-tagline">
-            <h2>Pendataan equipment keluar masuk <span>Workshop</span> dengan lebih mudah.</h2>
-            <p>Pantau aset, status, lokasi, dan aktivitas pemeliharaan dalam satu tempat.</p>
-        </div>
-
-        <div class="left-version">Sistem Manajemen Equipment • v1.0</div>
     </div>
 
-    <!-- RIGHT PANEL -->
-    <div class="login-right">
-        <div class="login-card">
-            <div class="login-card-header">
-                <h1>Masuk ke akun</h1>
-                <p>Gunakan akun Anda untuk melanjutkan.</p>
-            </div>
-
-            @if(session('error'))
-                <div class="alert alert-error">
-                    <i class="ri-error-warning-line"></i>
-                    {{ session('error') }}
-                </div>
-            @endif
-
-            @if(session('success'))
-                <div class="alert alert-success">
-                    <i class="ri-checkbox-circle-line"></i>
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            <form id="loginForm" method="POST" action="{{ route('login.post') }}" novalidate>
-                @csrf
-
-                <!-- Email -->
-                <div class="form-group">
-                    <label class="form-label" for="email">Email</label>
-                    <div class="input-wrapper">
-                        <i class="ri-mail-line input-icon"></i>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            class="form-input @error('email') has-error @enderror"
-                            placeholder="nama@perusahaan.co.id"
-                            value="{{ old('email') }}"
-                            autocomplete="email"
-                            required
-                        >
-                    </div>
-                    @error('email')
-                        <div class="form-error">
-                            <i class="ri-error-warning-line"></i> {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-
-                <!-- Password -->
-                <div class="form-group">
-                    <label class="form-label" for="password">Password</label>
-                    <div class="input-wrapper">
-                        <i class="ri-lock-line input-icon"></i>
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            class="form-input @error('password') has-error @enderror"
-                            placeholder="••••••••"
-                            autocomplete="current-password"
-                            required
-                        >
-                        <button type="button" class="toggle-password" id="togglePassword" aria-label="Tampilkan password">
-                            <i class="ri-eye-off-line" id="toggleIcon"></i>
-                        </button>
-                    </div>
-                    @error('password')
-                        <div class="form-error">
-                            <i class="ri-error-warning-line"></i> {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-
-                <!-- Options -->
-                <div class="form-options">
-                    <label class="remember-label">
-                        <input type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-                        Ingat saya
-                    </label>
-                    <a href="{{ route('password.request') }}" class="forgot-link">Lupa password?</a>
-                </div>
-
-                <!-- Submit -->
-                <button type="submit" class="btn-login" id="btnLogin">
-                    <span id="btnText">Masuk</span>
-                </button>
-            </form>
-        </div>
-    </div>
-
-</div>
-@endsection
-
-@section('scripts')
-<script>
-    // Toggle password visibility
-    const toggleBtn = document.getElementById('togglePassword');
-    const passwordInput = document.getElementById('password');
-    const toggleIcon = document.getElementById('toggleIcon');
-
-    toggleBtn.addEventListener('click', () => {
-        const isHidden = passwordInput.type === 'password';
-        passwordInput.type = isHidden ? 'text' : 'password';
-        toggleIcon.className = isHidden ? 'ri-eye-line' : 'ri-eye-off-line';
-    });
-
-    // Loading state on form submit
-    const loginForm = document.getElementById('loginForm');
-    const btnLogin = document.getElementById('btnLogin');
-    const btnText = document.getElementById('btnText');
-
-    loginForm.addEventListener('submit', function (e) {
-        btnLogin.classList.add('loading');
-        btnText.textContent = 'Memproses...';
-        btnLogin.innerHTML = '<div class="spinner"></div><span>Memproses...</span>';
-    });
-</script>
-@endsection
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
