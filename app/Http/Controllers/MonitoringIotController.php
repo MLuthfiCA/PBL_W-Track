@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Equipment;
 use App\Models\Transaction;
 
 class MonitoringIotController extends Controller
@@ -19,6 +20,23 @@ class MonitoringIotController extends Controller
         $lastTrxTime = $latestTransactions->first()
             ? $latestTransactions->first()->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB'
             : 'Belum ada data masuk';
+
+        // Deteksi equipment yang belum kembali lebih dari 24 jam
+        $threshold = now()->subHours(24);
+
+        $overdueEquipments = Equipment::where('status', 'borrowed')
+            ->with(['transactions' => function ($query) {
+                $query->latest('created_at');
+            }])
+            ->get()
+            ->filter(function ($equipment) use ($threshold) {
+                $lastTransaction = $equipment->transactions->first();
+
+                return $lastTransaction
+                    && $lastTransaction->type === 'out'
+                    && $lastTransaction->created_at->lt($threshold);
+            })
+            ->values();
 
         // Status jujur sesuai kondisi hardware fisik (belum terhubung ke server)
         $devices = [
@@ -46,7 +64,11 @@ class MonitoringIotController extends Controller
             ],
         ];
 
-        return view('monitoring-iot.index', compact('devices', 'latestTransactions'));
+        return view('monitoring-iot.index', compact(
+            'devices',
+            'latestTransactions',
+            'overdueEquipments'
+        ));
     }
 
     /**

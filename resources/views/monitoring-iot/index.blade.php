@@ -111,6 +111,75 @@
 @endsection
 
 @section('content')
+
+    <!-- PERINGATAN EQUIPMENT TERLAMBAT -->
+    <section class="wt-card" style="margin-bottom: 24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+            <div>
+                <h2 style="font-size:16px;font-weight:700;color:var(--text-main);">
+                    Peringatan Equipment Belum Kembali
+                </h2>
+                <p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">
+                    Equipment yang masih berada di luar workshop lebih dari 24 jam.
+                </p>
+            </div>
+
+            <span class="badge badge-danger">
+                {{ $overdueEquipments->count() }} Terlambat
+            </span>
+        </div>
+
+        @forelse($overdueEquipments as $equipment)
+            @php
+                $lastOut = $equipment->transactions->first();
+                $duration = now()->diffInHours($lastOut->created_at);
+            @endphp
+
+            <div style="padding:14px;margin-bottom:10px;border-radius:8px;
+                        border:1px solid #F2B8B5;background:var(--danger-bg);">
+
+                <div style="display:flex;justify-content:space-between;
+                            align-items:center;gap:12px;flex-wrap:wrap;">
+
+                    <div>
+                        <div style="font-weight:700;color:var(--text-main);">
+                            {{ $equipment->name }}
+                        </div>
+
+                        <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">
+                            RFID UID: {{ $equipment->rfid_uid }}
+                        </div>
+                    </div>
+
+                    <span class="badge badge-danger">
+                        <i data-lucide="alert-triangle"
+                        style="width:13px;height:13px;"></i>
+                        Terlambat
+                    </span>
+                </div>
+
+                <div style="font-size:13px;color:#B3261E;margin-top:10px;">
+                    Belum kembali selama {{ $duration }} jam.
+                </div>
+
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">
+                    Waktu keluar:
+                    {{ $lastOut->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
+                </div>
+            </div>
+        @empty
+            <div style="padding:16px;text-align:center;border-radius:8px;
+                        background:var(--surface-secondary);">
+                <i data-lucide="check-circle"
+                style="width:24px;height:24px;color:var(--success);"></i>
+
+                <p style="font-size:13px;color:var(--text-secondary);margin-top:8px;">
+                    Tidak ada equipment yang terlambat kembali lebih dari 24 jam.
+                </p>
+            </div>
+        @endforelse
+    </section>
+
     <!-- KARTU STATUS PERANGKAT RFID -->
     <section class="iot-devices-grid" aria-label="Daftar Perangkat RFID">
         @foreach($devices as $device)
